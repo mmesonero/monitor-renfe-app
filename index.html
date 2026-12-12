@@ -80,6 +80,7 @@
 <div class="campo" id="cajaTrenes" style="display:none">
   <label>Que trenes te interesan</label>
   <div id="trenes"></div>
+  <button class="cambiar" id="masTrenes" type="button" style="display:none"></button>
   <p class="ayuda" id="ayudaTrenes"></p>
 </div>
 
@@ -153,18 +154,47 @@ function pintaTrenes() {
   const hoy = ruta.trenes.filter(t => circula(t.dias, fecha));
   if (!hoy.length) { caja.style.display = "none"; lista.innerHTML = ""; return; }
 
-  lista.innerHTML = "";
-  for (const t of hoy) {
+  // Delante los rapidos, que son los que se usan. Los Regionales tardan el
+  // doble y son muchos: van detras de un enlace para no llenar la pantalla.
+  const rapidos = hoy.filter(t => t.tipo === "Intercity");
+  const lentos = hoy.filter(t => t.tipo !== "Intercity");
+
+  const casilla = t => {
     const fila = document.createElement("div");
     fila.className = "interruptor";
     const id = "tren_" + t.salida.replace(":", "");
     fila.innerHTML = '<input type="checkbox" class="tren" id="' + id +
       '" value="' + t.salida + '"><label for="' + id + '"><b>' +
-      t.salida + '</b> &middot; ' + t.tipo + '</label>';
-    lista.appendChild(fila);
+      t.salida + '</b></label>';
+    return fila;
+  };
+
+  lista.innerHTML = "";
+  for (const t of rapidos) lista.appendChild(casilla(t));
+
+  const otros = document.createElement("div");
+  otros.id = "otrosTrenes";
+  otros.style.display = "none";
+  for (const t of lentos) otros.appendChild(casilla(t));
+  lista.appendChild(otros);
+
+  const boton = $("masTrenes");
+  if (lentos.length) {
+    boton.style.display = "block";
+    boton.textContent = "Ver los " + lentos.length + " regionales";
+    boton.onclick = () => {
+      const abierto = otros.style.display !== "none";
+      otros.style.display = abierto ? "none" : "block";
+      boton.textContent = abierto
+        ? "Ver los " + lentos.length + " regionales"
+        : "Ocultar los regionales";
+    };
+  } else {
+    boton.style.display = "none";
   }
+
   caja.style.display = "block";
-  $("ayudaTrenes").textContent = hoy.length + " trenes directos ese dia. "
+  $("ayudaTrenes").textContent = rapidos.length + " trenes rapidos ese dia. "
     + "Si no marcas ninguno, te aviso de cualquiera.";
 }
 
