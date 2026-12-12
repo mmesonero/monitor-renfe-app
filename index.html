@@ -77,7 +77,13 @@
   <p class="ayuda">Descarta los viajes con transbordo.</p>
 </div>
 
-<button class="cambiar" id="masFiltros" type="button">Anadir franja horaria o precio maximo</button>
+<div class="campo" id="cajaTrenes" style="display:none">
+  <label>Que trenes te interesan</label>
+  <div id="trenes"></div>
+  <p class="ayuda" id="ayudaTrenes"></p>
+</div>
+
+<button class="cambiar" id="masFiltros" type="button">Anadir franja horaria</button>
 
 <div id="filtros" style="display:none; margin-top:14px">
   <div class="campo">
@@ -87,11 +93,6 @@
       <div><input type="time" id="hasta" placeholder="Hasta"></div>
     </div>
     <p class="ayuda">Dejalas vacias para no filtrar por hora.</p>
-  </div>
-  <div class="campo">
-    <label for="precio">Precio maximo por billete</label>
-    <input type="number" id="precio" min="1" step="1" placeholder="Sin limite">
-    <p class="ayuda">En euros. Vacio para no filtrar.</p>
   </div>
 </div>
 
@@ -119,9 +120,56 @@ $("masFiltros").addEventListener("click", () => {
   const abierto = caja.style.display !== "none";
   caja.style.display = abierto ? "none" : "block";
   $("masFiltros").textContent = abierto
-    ? "Anadir franja horaria o precio maximo"
+    ? "Anadir franja horaria"
     : "Ocultar filtros";
 });
+
+// ---- Selector de trenes ----------------------------------------------
+// Los horarios vienen de horarios.json, sacado de la web de Renfe. Solo
+// sirven para ofrecer la lista: si hay plaza o no se lee siempre de Renfe.
+let horarios = null;
+
+// Si un tren circula el dia elegido. getUTCDay porque "2027-01-16" se
+// interpreta como medianoche UTC: con getDay se iria un dia en Espana.
+function circula(dias, fecha) {
+  const d = new Date(fecha + "T00:00:00Z").getUTCDay();   // 0 domingo
+  if (dias === "todos") return true;
+  if (dias === "D") return d === 0;
+  if (dias === "SD") return d === 0 || d === 6;
+  if (dias === "LMXJVS") return d !== 0;
+  if (dias === "LMXJV") return d >= 1 && d <= 5;
+  return true;
+}
+
+function pintaTrenes() {
+  const caja = $("cajaTrenes"), lista = $("trenes");
+  if (!horarios) return;
+  const ruta = horarios.rutas.find(r =>
+    r.origen_codigo === $("origen").value &&
+    r.destino_codigo === $("destino").value);
+  const fecha = $("fecha").value;
+  if (!ruta || !fecha) { caja.style.display = "none"; lista.innerHTML = ""; return; }
+
+  const hoy = ruta.trenes.filter(t => circula(t.dias, fecha));
+  if (!hoy.length) { caja.style.display = "none"; lista.innerHTML = ""; return; }
+
+  lista.innerHTML = "";
+  for (const t of hoy) {
+    const fila = document.createElement("div");
+    fila.className = "interruptor";
+    const id = "tren_" + t.salida.replace(":", "");
+    fila.innerHTML = '<input type="checkbox" class="tren" id="' + id +
+      '" value="' + t.salida + '"><label for="' + id + '"><b>' +
+      t.salida + '</b> &middot; ' + t.tipo + '</label>';
+    lista.appendChild(fila);
+  }
+  caja.style.display = "block";
+  $("ayudaTrenes").textContent = hoy.length + " trenes directos ese dia. "
+    + "Si no marcas ninguno, te aviso de cualquiera.";
+}
+
+fetch("horarios.json").then(r => r.json()).then(h => { horarios = h; pintaTrenes(); })
+  .catch(() => {});   // sin horarios, el selector no sale y no pasa nada mas
 
 fetch("estaciones.json")
   .then(r => r.json())
@@ -139,6 +187,10 @@ fetch("estaciones.json")
     // Lo que mas va a usar, ya puesto.
     $("origen").value = "30100";
     $("destino").value = "MADRI";
+    for (const id of ["origen", "destino", "fecha"]) {
+      $(id).addEventListener("change", pintaTrenes);
+    }
+    pintaTrenes();
     if (tg) tg.MainButton.setText("Guardar alerta").show();
   })
   .catch(() => avisa("No he podido cargar la lista de estaciones. Cierra y vuelve a abrir."));
@@ -155,7 +207,8 @@ function recoge() {
   if (desde && hasta && desde > hasta) {
     return avisa("La hora de inicio es posterior a la de fin."), null;
   }
-  const precio = $("precio").value;
+  const horas = Array.from(document.querySelectorAll(".tren:checked"))
+                     .map(c => c.value);
   avisa("");
   return {
     v: 1,
@@ -164,7 +217,7 @@ function recoge() {
     fecha: $("fecha").value,
     hora_desde: desde || null,
     hora_hasta: hasta || null,
-    precio_max: precio ? Number(precio) : null,
+    horas: horas.length ? horas : null,
     solo_directos: $("directos").checked
   };
 }
