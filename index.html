@@ -16,14 +16,14 @@
   }
   * { box-sizing: border-box; }
   body {
-    margin: 0; padding: 16px 16px 40px;
+    margin: 0; padding: 16px 16px 32px;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     background: var(--fondo); color: var(--texto); font-size: 16px;
   }
-  h1 { font-size: 19px; margin: 0 0 4px; }
-  .sub { color: var(--apagado); font-size: 14px; margin: 0 0 20px; }
-  label { display: block; font-size: 13px; font-weight: 600; margin: 0 0 6px; }
-  .campo { margin-bottom: 18px; }
+  h1 { font-size: 19px; margin: 0 0 3px; }
+  .sub { color: var(--apagado); font-size: 14px; margin: 0 0 16px; }
+  label { display: block; font-size: 13px; font-weight: 600; margin: 0 0 5px; }
+  .campo { margin-bottom: 12px; }
   input, select {
     width: 100%; min-width: 0; max-width: 100%;
     padding: 12px; font-size: 16px; color: var(--texto);
@@ -41,9 +41,40 @@
   .fila > div { flex: 1; }
   .ayuda { color: var(--apagado); font-size: 12px; margin-top: 6px; }
   .tipo { color: var(--apagado); font-weight: 400; font-size: 14px; }
-  .interruptor { display: flex; align-items: center; gap: 10px; }
-  .interruptor input { width: auto; transform: scale(1.3); }
-  .interruptor label { margin: 0; font-weight: 500; font-size: 15px; }
+
+  /* Cada tren es una fila entera que se pulsa, no una casilla diminuta.
+     La casilla nativa de iOS es un cuadrado blanco enorme: se dibuja aqui. */
+  .interruptor { display: block; }
+  .interruptor input {
+    position: absolute; opacity: 0; width: 0; height: 0;
+  }
+  .interruptor label {
+    display: flex; align-items: center; gap: 11px;
+    margin: 0 0 6px; padding: 11px 13px;
+    font-weight: 500; font-size: 16px; cursor: pointer;
+    background: var(--caja); border: 1px solid var(--borde);
+    border-radius: 10px;
+    transition: border-color .15s ease, background .15s ease;
+  }
+  .interruptor label::before {
+    content: ""; flex: none; width: 21px; height: 21px;
+    border: 2px solid var(--borde); border-radius: 6px;
+    background: transparent;
+    transition: background .15s ease, border-color .15s ease;
+  }
+  .interruptor input:checked + label {
+    border-color: var(--acento);
+    background: color-mix(in srgb, var(--acento) 12%, transparent);
+  }
+  .interruptor input:checked + label::before {
+    background-color: var(--acento); border-color: var(--acento);
+    /* la V, dibujada con un SVG para que salga limpia a cualquier tamano */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 13l4.5 4.5L19 7'/%3E%3C/svg%3E");
+    background-size: 15px 15px;
+    background-position: center;
+    background-repeat: no-repeat;
+  }
+  .interruptor input:focus-visible + label { outline: 2px solid var(--acento); }
   .aviso {
     background: color-mix(in srgb, #d7263d 12%, transparent);
     color: #d7263d; padding: 10px 12px; border-radius: 10px;
@@ -51,10 +82,10 @@
   }
   /* El icono de darle la vuelta va en su propia fila, centrado entre las
      dos casillas. Sin caja ni borde: solo el icono, que no pise nada. */
-  .viaje .campo { margin-bottom: 10px; }
-  .fila-girar { display: flex; justify-content: center; margin: 0 0 10px; }
+  .viaje .campo { margin-bottom: 0; }
+  .fila-girar { display: flex; justify-content: center; margin: -2px 0 -2px; }
   .girar {
-    width: 44px; height: 44px; padding: 0;
+    width: 44px; height: 36px; padding: 0;
     display: flex; align-items: center; justify-content: center;
     background: none; border: none; color: var(--acento);
     cursor: pointer; transition: transform .25s ease;
@@ -66,9 +97,19 @@
   .girar:active { opacity: .5; }
   .girar.vuelta { transform: rotate(180deg); }
   .cambiar {
-    background: none; border: none; color: var(--acento); font-size: 13px;
-    padding: 6px 0; cursor: pointer; font-family: inherit;
+    display: inline-flex; align-items: center; gap: 7px;
+    margin-top: 4px; padding: 9px 15px;
+    background: none; color: var(--acento); font-size: 14px; font-weight: 600;
+    border: 1px solid color-mix(in srgb, var(--acento) 45%, transparent);
+    border-radius: 999px; cursor: pointer; font-family: inherit;
   }
+  .cambiar:active { background: color-mix(in srgb, var(--acento) 14%, transparent); }
+  .cambiar::after {
+    content: ""; width: 7px; height: 7px; margin-top: -3px;
+    border-right: 2px solid currentColor; border-bottom: 2px solid currentColor;
+    transform: rotate(45deg); transition: transform .2s ease;
+  }
+  .cambiar.abierto::after { transform: rotate(-135deg); margin-top: 2px; }
 </style>
 </head>
 <body>
@@ -101,7 +142,7 @@
 </div>
 
 <div class="campo">
-  <label for="fecha">Día del viaje</label>
+  <label for="fecha">Día</label>
   <input type="date" id="fecha">
 </div>
 
@@ -192,11 +233,13 @@ function pintaTrenes() {
 
   const boton = $("masTrenes");
   if (escondidos.length) {
-    boton.style.display = "block";
+    boton.style.display = "inline-flex";
+    boton.classList.remove("abierto");
     boton.textContent = "Ver los " + escondidos.length + " lentos";
     boton.onclick = () => {
       const abierto = otros.style.display !== "none";
       otros.style.display = abierto ? "none" : "block";
+      boton.classList.toggle("abierto", !abierto);
       boton.textContent = abierto
         ? "Ver los " + escondidos.length + " lentos"
         : "Ocultar los lentos";
