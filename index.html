@@ -12,6 +12,7 @@
     --apagado: var(--tg-theme-hint-color, #7d8ea0);
     --caja: var(--tg-theme-secondary-bg-color, #f1f4f8);
     --acento: var(--tg-theme-button-color, #17795f);
+    --borde: rgba(125, 142, 160, .38);
     --borde: color-mix(in srgb, var(--apagado) 35%, transparent);
   }
   * { box-sizing: border-box; }
@@ -64,6 +65,7 @@
   }
   .interruptor input:checked + label {
     border-color: var(--acento);
+    background: var(--caja);
     background: color-mix(in srgb, var(--acento) 12%, transparent);
   }
   .interruptor input:checked + label::before {
@@ -76,6 +78,7 @@
   }
   .interruptor input:focus-visible + label { outline: 2px solid var(--acento); }
   .aviso {
+    background: rgba(215, 38, 61, .12);
     background: color-mix(in srgb, #d7263d 12%, transparent);
     color: #d7263d; padding: 10px 12px; border-radius: 10px;
     font-size: 14px; margin-bottom: 16px; display: none;
@@ -100,9 +103,11 @@
     display: inline-flex; align-items: center; gap: 7px;
     margin-top: 4px; padding: 9px 15px;
     background: none; color: var(--acento); font-size: 14px; font-weight: 600;
+    border: 1px solid var(--acento);
     border: 1px solid color-mix(in srgb, var(--acento) 45%, transparent);
     border-radius: 999px; cursor: pointer; font-family: inherit;
   }
+  .cambiar:active { background: var(--caja); }
   .cambiar:active { background: color-mix(in srgb, var(--acento) 14%, transparent); }
   .cambiar::after {
     content: ""; width: 7px; height: 7px; margin-top: -3px;
