@@ -80,7 +80,7 @@
 
 <div class="viaje">
   <div class="campo">
-    <label for="origen">Desde</label>
+    <label for="origen">Origen</label>
     <select id="origen"></select>
   </div>
 
@@ -95,7 +95,7 @@
   </div>
 
   <div class="campo">
-    <label for="destino">Hasta</label>
+    <label for="destino">Destino</label>
     <select id="destino"></select>
   </div>
 </div>
@@ -248,8 +248,8 @@ fetch("estaciones.json")
 function recoge() {
   const origen = $("origen");
   const destino = $("destino");
-  if (!origen.value) return avisa("Elige la estación de salida."), null;
-  if (!destino.value) return avisa("Elige la estación de llegada."), null;
+  if (!origen.value) return avisa("Elige el origen."), null;
+  if (!destino.value) return avisa("Elige el destino."), null;
   if (origen.value === destino.value) return avisa("El origen y el destino son el mismo."), null;
   if (!$("fecha").value) return avisa("Elige el día del viaje."), null;
 
