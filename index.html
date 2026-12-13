@@ -100,8 +100,8 @@
   .girar:active { opacity: .5; }
   .girar.vuelta { transform: rotate(180deg); }
   .cambiar {
-    display: inline-flex; align-items: center; gap: 7px;
-    margin-top: 4px; padding: 9px 15px;
+    display: inline-flex; align-items: center; justify-content: center;
+    margin-top: 4px; padding: 9px 16px;
     background: none; color: var(--acento); font-size: 14px; font-weight: 600;
     border: 1px solid var(--acento);
     border: 1px solid color-mix(in srgb, var(--acento) 45%, transparent);
@@ -109,12 +109,6 @@
   }
   .cambiar:active { background: var(--caja); }
   .cambiar:active { background: color-mix(in srgb, var(--acento) 14%, transparent); }
-  .cambiar::after {
-    content: ""; width: 7px; height: 7px; margin-top: -3px;
-    border-right: 2px solid currentColor; border-bottom: 2px solid currentColor;
-    transform: rotate(45deg); transition: transform .2s ease;
-  }
-  .cambiar.abierto::after { transform: rotate(-135deg); margin-top: 2px; }
 </style>
 </head>
 <body>
@@ -193,6 +187,10 @@ function circula(dias, fecha) {
   return true;
 }
 
+// Si estan a la vista los lentos. Se queda puesto entre repintados: si los
+// abriste, al cambiar de ruta siguen abiertos.
+let verLentos = false;
+
 function pintaTrenes() {
   const caja = $("cajaTrenes"), lista = $("trenes");
   if (!horarios) return;
@@ -205,50 +203,45 @@ function pintaTrenes() {
   const hoy = ruta.trenes.filter(t => circula(t.dias, fecha));
   if (!hoy.length) { caja.style.display = "none"; lista.innerHTML = ""; return; }
 
-  // Delante los rapidos, que son los que se usan. Los lentos tardan el doble
-  // y son muchos: van detras de un enlace para no llenar la pantalla.
   const rapidos = hoy.filter(t => t.tipo === "rapido");
   const lentos = hoy.filter(t => t.tipo !== "rapido");
+
+  // Lo que estuviera marcado se respeta: el repintado no debe borrarlo.
+  const marcados = new Set(
+    Array.from(document.querySelectorAll(".tren:checked")).map(c => c.value));
 
   const casilla = t => {
     const fila = document.createElement("div");
     fila.className = "interruptor";
     const id = "tren_" + t.salida.replace(":", "");
     const clase = t.tipo === "rapido" ? "rápido" : "lento";
-    fila.innerHTML = '<input type="checkbox" class="tren" id="' + id +
-      '" value="' + t.salida + '"><label for="' + id + '"><b>' +
+    fila.innerHTML = '<input type="checkbox" class="tren" id="' + id + '"' +
+      (marcados.has(t.salida) ? " checked" : "") +
+      ' value="' + t.salida + '"><label for="' + id + '"><b>' +
       t.salida + '</b> <span class="tipo">(' + clase + ')</span></label>';
     return fila;
   };
 
-  // En una ruta sin rapidos (Principe Pio es toda lenta) no tiene sentido
-  // esconderlos: se ensenan directamente.
+  // Por defecto solo los rapidos, que son los que se usan; los lentos tardan
+  // el doble y son muchos. Al pedirlos no se pegan al final: se mezclan con
+  // los rapidos y sale el horario entero del dia, en orden.
+  // En una ruta sin rapidos (Principe Pio es toda lenta) no hay nada que
+  // esconder y salen todos de entrada.
   const soloLentos = rapidos.length === 0;
-  const visibles = soloLentos ? lentos : rapidos;
-  const escondidos = soloLentos ? [] : lentos;
+  const visibles = (soloLentos || verLentos)
+    ? hoy.slice().sort((a, b) => a.salida.localeCompare(b.salida))
+    : rapidos;
 
   lista.innerHTML = "";
   for (const t of visibles) lista.appendChild(casilla(t));
 
-  const otros = document.createElement("div");
-  otros.id = "otrosTrenes";
-  otros.style.display = "none";
-  for (const t of escondidos) otros.appendChild(casilla(t));
-  lista.appendChild(otros);
-
   const boton = $("masTrenes");
-  if (escondidos.length) {
+  if (!soloLentos && lentos.length) {
     boton.style.display = "inline-flex";
-    boton.classList.remove("abierto");
-    boton.textContent = "Ver los " + escondidos.length + " lentos";
-    boton.onclick = () => {
-      const abierto = otros.style.display !== "none";
-      otros.style.display = abierto ? "none" : "block";
-      boton.classList.toggle("abierto", !abierto);
-      boton.textContent = abierto
-        ? "Ver los " + escondidos.length + " lentos"
-        : "Ocultar los lentos";
-    };
+    boton.textContent = verLentos
+      ? "Ver solo los rápidos"
+      : "Ver los " + lentos.length + " lentos";
+    boton.onclick = () => { verLentos = !verLentos; pintaTrenes(); };
   } else {
     boton.style.display = "none";
   }
