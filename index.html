@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Monitor Renfe</title>
+<!-- Un icono de una linea, para que el navegador no pida un favicon que no existe. -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ctext y='14' font-size='14'%3E%F0%9F%9A%86%3C/text%3E%3C/svg%3E">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
   :root {
@@ -40,28 +42,26 @@
   input[type="date"]::-webkit-date-and-time-value { text-align: left; }
   input[type="date"]::-webkit-datetime-edit { text-align: left; }
   input:focus, select:focus { outline: 2px solid var(--acento); outline-offset: -1px; }
-  .selector { position: relative; }
+  .selector { position: relative; display: block; }
   .selector select {
     -webkit-appearance: none; appearance: none;
     padding-right: 40px;
   }
   .selector::after {
-    content: ""; position: absolute; right: 18px; bottom: 20px;
-    width: 9px; height: 9px; pointer-events: none;
+    content: ""; position: absolute; right: 18px; top: 50%;
+    width: 9px; height: 9px; margin-top: -7px; pointer-events: none;
     border-right: 2px solid var(--acento);
     border-bottom: 2px solid var(--acento);
-    transform: rotate(45deg); transform-origin: center;
+    transform: rotate(45deg);
   }
-  .fila { display: flex; gap: 10px; }
-  .fila > div { flex: 1; }
-  .ayuda { color: var(--apagado); font-size: 12px; margin-top: 6px; }
   .tipo { color: var(--apagado); font-weight: 400; font-size: 14px; }
 
   /* Cada tren es una fila entera que se pulsa, no una casilla diminuta.
      La casilla nativa de iOS es un cuadrado blanco enorme: se dibuja aqui. */
   .interruptor { display: block; }
   .interruptor input {
-    position: absolute; opacity: 0; width: 0; height: 0;
+    position: absolute; width: 1px; height: 1px;
+    clip-path: inset(50%); overflow: hidden; white-space: nowrap;
   }
   .interruptor label {
     display: flex; align-items: center; gap: 11px;
@@ -133,9 +133,9 @@
 <div class="aviso" id="aviso"></div>
 
 <div class="viaje">
-  <div class="campo selector">
+  <div class="campo">
     <label for="origen">Origen</label>
-    <select id="origen"></select>
+    <div class="selector"><select id="origen"></select></div>
   </div>
 
   <div class="fila-girar">
@@ -148,9 +148,9 @@
     </button>
   </div>
 
-  <div class="campo selector">
+  <div class="campo">
     <label for="destino">Destino</label>
-    <select id="destino"></select>
+    <div class="selector"><select id="destino"></select></div>
   </div>
 </div>
 
