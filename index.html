@@ -154,10 +154,10 @@ function pintaTrenes() {
   const hoy = ruta.trenes.filter(t => circula(t.dias, fecha));
   if (!hoy.length) { caja.style.display = "none"; lista.innerHTML = ""; return; }
 
-  // Delante los rapidos, que son los que se usan. Los Regionales tardan el
-  // doble y son muchos: van detras de un enlace para no llenar la pantalla.
-  const rapidos = hoy.filter(t => t.tipo === "Intercity");
-  const lentos = hoy.filter(t => t.tipo !== "Intercity");
+  // Delante los rapidos, que son los que se usan. Los lentos tardan el doble
+  // y son muchos: van detras de un enlace para no llenar la pantalla.
+  const rapidos = hoy.filter(t => t.tipo === "rapido");
+  const lentos = hoy.filter(t => t.tipo !== "rapido");
 
   const casilla = t => {
     const fila = document.createElement("div");
@@ -181,13 +181,13 @@ function pintaTrenes() {
   const boton = $("masTrenes");
   if (lentos.length) {
     boton.style.display = "block";
-    boton.textContent = "Ver los " + lentos.length + " regionales";
+    boton.textContent = "Ver los " + lentos.length + " lentos";
     boton.onclick = () => {
       const abierto = otros.style.display !== "none";
       otros.style.display = abierto ? "none" : "block";
       boton.textContent = abierto
-        ? "Ver los " + lentos.length + " regionales"
-        : "Ocultar los regionales";
+        ? "Ver los " + lentos.length + " lentos"
+        : "Ocultar los lentos";
     };
   } else {
     boton.style.display = "none";

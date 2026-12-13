@@ -1,5 +1,5 @@
 {
-  "_ayuda": "Horarios directos vistos en venta.renfe.com. Sirven para el selector: no se usan para decidir si hay plaza, eso siempre se lee de Renfe. Si Renfe cambia un horario, hay que regenerar este fichero.",
+  "_ayuda": "Horarios directos vistos en venta.renfe.com. 'rapido' es el Intercity y 'lento' el Regional. Sirven para el selector: no se usan para decidir si hay plaza, eso siempre se lee de Renfe. Si Renfe cambia un horario, hay que regenerarlo.",
   "generado": "2026-12-12",
   "dias": {
     "LMXJV": "de lunes a viernes",
@@ -15,67 +15,67 @@
       "trenes": [
         {
           "salida": "05:47",
-          "tipo": "Regional",
+          "tipo": "lento",
           "dias": "LMXJVS"
         },
         {
           "salida": "06:25",
-          "tipo": "Intercity",
+          "tipo": "rapido",
           "dias": "LMXJV"
         },
         {
           "salida": "07:35",
-          "tipo": "Regional",
+          "tipo": "lento",
           "dias": "todos"
         },
         {
           "salida": "08:25",
-          "tipo": "Intercity",
+          "tipo": "rapido",
           "dias": "SD"
         },
         {
           "salida": "09:41",
-          "tipo": "Regional",
+          "tipo": "lento",
           "dias": "SD"
         },
         {
           "salida": "09:44",
-          "tipo": "Regional",
+          "tipo": "lento",
           "dias": "LMXJV"
         },
         {
           "salida": "10:48",
-          "tipo": "Intercity",
+          "tipo": "rapido",
           "dias": "LMXJV"
         },
         {
           "salida": "12:28",
-          "tipo": "Regional",
+          "tipo": "lento",
           "dias": "todos"
         },
         {
           "salida": "15:25",
-          "tipo": "Intercity",
+          "tipo": "rapido",
           "dias": "todos"
         },
         {
           "salida": "16:42",
-          "tipo": "Regional",
+          "tipo": "lento",
           "dias": "todos"
         },
         {
           "salida": "18:00",
-          "tipo": "Regional",
+          "tipo": "lento",
           "dias": "LMXJV"
         },
         {
           "salida": "18:44",
-          "tipo": "Intercity",
+          "tipo": "rapido",
           "dias": "todos"
         },
         {
           "salida": "20:01",
-          "tipo": "Regional",
+          "tipo": "lento",
           "dias": "todos"
         }
       ],
@@ -88,77 +88,77 @@
       "trenes": [
         {
           "salida": "07:40",
-          "tipo": "Regional",
+          "tipo": "lento",
           "dias": "LMXJV"
         },
         {
           "salida": "08:26",
-          "tipo": "Regional",
+          "tipo": "lento",
           "dias": "SD"
         },
         {
           "salida": "08:50",
-          "tipo": "Intercity",
+          "tipo": "rapido",
           "dias": "LMXJV"
         },
         {
           "salida": "10:30",
-          "tipo": "Intercity",
+          "tipo": "rapido",
           "dias": "SD"
         },
         {
           "salida": "11:06",
-          "tipo": "Regional",
+          "tipo": "lento",
           "dias": "SD"
         },
         {
           "salida": "11:10",
-          "tipo": "Regional",
+          "tipo": "lento",
           "dias": "LMXJV"
         },
         {
           "salida": "12:46",
-          "tipo": "Intercity",
+          "tipo": "rapido",
           "dias": "LMXJV"
         },
         {
           "salida": "13:40",
-          "tipo": "Regional",
+          "tipo": "lento",
           "dias": "LMXJV"
         },
         {
           "salida": "15:25",
-          "tipo": "Regional",
+          "tipo": "lento",
           "dias": "todos"
         },
         {
           "salida": "15:50",
-          "tipo": "Intercity",
+          "tipo": "rapido",
           "dias": "todos"
         },
         {
           "salida": "17:53",
-          "tipo": "Regional",
+          "tipo": "lento",
           "dias": "todos"
         },
         {
           "salida": "19:37",
-          "tipo": "Regional",
+          "tipo": "lento",
           "dias": "todos"
         },
         {
           "salida": "21:06",
-          "tipo": "Regional",
+          "tipo": "lento",
           "dias": "D"
         },
         {
           "salida": "21:10",
-          "tipo": "Regional",
+          "tipo": "lento",
           "dias": "LMXJV"
         },
         {
           "salida": "21:11",
-          "tipo": "Intercity",
+          "tipo": "rapido",
           "dias": "todos"
         }
       ],
