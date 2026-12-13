@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ir a Renfe</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ctext y='14' font-size='14'%3E%F0%9F%9A%86%3C/text%3E%3C/svg%3E">
+<style>
+  :root {
+    --fondo: var(--tg-theme-bg-color, #ffffff);
+    --texto: var(--tg-theme-text-color, #1b2a4a);
+    --apagado: var(--tg-theme-hint-color, #7d8ea0);
+    --acento: var(--tg-theme-button-color, #17795f);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 40px 20px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--fondo); color: var(--texto); font-size: 16px;
+    text-align: center;
+  }
+  h1 { font-size: 18px; margin: 0 0 8px; }
+  p { color: var(--apagado); font-size: 14px; margin: 0 0 24px; }
+  button {
+    font: inherit; font-weight: 600; color: #fff; background: var(--acento);
+    border: none; border-radius: 10px; padding: 13px 22px; cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<h1 id="titulo">Abriendo Renfe…</h1>
+<p id="detalle"></p>
+<button id="manual" type="button" style="display:none">Ir a Renfe</button>
+
+<!--
+  Esto no compra nada. Lo unico que hace es mandar a Renfe la misma busqueda
+  que harias tu a mano, para caer directo en la lista de trenes de esa ruta y
+  ese dia. A partir de ahi eliges, pagas y confirmas tu, en tu sesion y con tu
+  banco. Ningun dato de pago pasa por aqui: esta pagina no tiene servidor.
+-->
+<script>
+const BUSCAR = "https://venta.renfe.com/vol/buscarTren.do";
+const q = new URLSearchParams(location.search);
+
+// aaaa-mm-dd -> dd/mm/aaaa, que es como lo quiere Renfe.
+function aFechaRenfe(iso) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || "");
+  return m ? `${m[3]}/${m[2]}/${m[1]}` : "";
+}
+
+const co = q.get("co"), cd = q.get("cd");
+const no = q.get("no") || "", nd = q.get("nd") || "";
+const fecha = aFechaRenfe(q.get("f"));
+
+if (!co || !cd || !fecha) {
+  document.getElementById("titulo").textContent = "Falta algo en el enlace";
+  document.getElementById("detalle").textContent =
+    "Necesito origen, destino y día. Vuelve al aviso del bot y prueba otra vez.";
+} else {
+  document.getElementById("detalle").textContent =
+    `${no} → ${nd}, ${q.get("f").split("-").reverse().join("/")}`;
+
+  // Los mismos campos que manda el buscador de Renfe. Comprobado que funciona
+  // en frio, sin haber pasado antes por su portada.
+  const campos = {
+    tipoBusqueda: "autocomplete", currenLocation: "menuBusqueda",
+    vengoderenfecom: "SI",
+    desOrigen: no, desDestino: nd, cdgoOrigen: co, cdgoDestino: cd,
+    idiomaBusqueda: "ES",
+    FechaIdaSel: fecha, FechaVueltaSel: "",
+    _fechaIdaVisual: fecha, _fechaVueltaVisual: "",
+    adultos_: "1", ninos_: "0", ninosMenores: "0",
+    numJoven: "", numDorada: "", codPromocional: "",
+    plazaH: "false", Idioma: "es", Pais: "ES",
+  };
+
+  const form = document.createElement("form");
+  form.method = "post";
+  form.action = BUSCAR;
+  for (const [k, v] of Object.entries(campos)) {
+    const i = document.createElement("input");
+    i.type = "hidden"; i.name = k; i.value = v;
+    form.appendChild(i);
+  }
+  document.body.appendChild(form);
+
+  // Si el navegador no deja enviarlo solo, que al menos haya un boton.
+  const boton = document.getElementById("manual");
+  boton.onclick = () => form.submit();
+  boton.style.display = "inline-block";
+  setTimeout(() => form.submit(), 150);
+}
+</script>
+</body>
+</html>
