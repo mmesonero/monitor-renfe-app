@@ -49,13 +49,25 @@
     color: #d7263d; padding: 10px 12px; border-radius: 10px;
     font-size: 14px; margin-bottom: 16px; display: none;
   }
-  .vuelta { display: flex; justify-content: flex-end; margin: -14px 0 6px; }
+  /* Origen y destino van juntos, con el boton de darle la vuelta sentado
+     en la costura entre los dos, como en cualquier buscador de viajes. */
+  .viaje { position: relative; }
+  .viaje .campo:last-of-type { margin-bottom: 18px; }
   .girar {
-    background: var(--caja); border: 1px solid var(--borde);
-    border-radius: 999px; width: 40px; height: 40px; font-size: 17px;
-    line-height: 1; cursor: pointer; color: var(--texto);
+    position: absolute; right: 10px; top: 50%;
+    transform: translateY(-50%);
+    width: 42px; height: 42px; padding: 0;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--fondo); color: var(--acento);
+    border: 1px solid var(--borde); border-radius: 999px;
+    cursor: pointer; transition: transform .25s ease;
   }
-  .girar:active { background: var(--borde); }
+  .girar svg {
+    width: 20px; height: 20px; fill: none; stroke: currentColor;
+    stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+  }
+  .girar:active { background: var(--caja); }
+  .girar.vuelta { transform: translateY(-50%) rotate(180deg); }
   .cambiar {
     background: none; border: none; color: var(--acento); font-size: 13px;
     padding: 6px 0; cursor: pointer; font-family: inherit;
@@ -69,19 +81,24 @@
 
 <div class="aviso" id="aviso"></div>
 
-<div class="campo">
-  <label for="origen">Desde</label>
-  <select id="origen"></select>
-</div>
+<div class="viaje">
+  <div class="campo">
+    <label for="origen">Desde</label>
+    <select id="origen"></select>
+  </div>
 
-<div class="vuelta">
+  <div class="campo">
+    <label for="destino">Hasta</label>
+    <select id="destino"></select>
+  </div>
+
   <button class="girar" id="girar" type="button"
-          aria-label="Cambiar el sentido del viaje">↔️</button>
-</div>
-
-<div class="campo">
-  <label for="destino">Hasta</label>
-  <select id="destino"></select>
+          aria-label="Cambiar el sentido del viaje"
+          title="Cambiar el sentido del viaje">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M7 7h11l-3-3M17 17H6l3 3"/>
+    </svg>
+  </button>
 </div>
 
 <div class="campo">
@@ -89,19 +106,10 @@
   <input type="date" id="fecha">
 </div>
 
-<div class="campo">
-  <div class="interruptor">
-    <input type="checkbox" id="directos" checked>
-    <label for="directos">Solo trenes directos</label>
-  </div>
-  <p class="ayuda">Descarta los viajes con transbordo.</p>
-</div>
-
 <div class="campo" id="cajaTrenes" style="display:none">
   <label>Qué trenes te interesan</label>
   <div id="trenes"></div>
   <button class="cambiar" id="masTrenes" type="button" style="display:none"></button>
-  <p class="ayuda" id="ayudaTrenes"></p>
 </div>
 
 <script>
@@ -199,9 +207,6 @@ function pintaTrenes() {
   }
 
   caja.style.display = "block";
-  $("ayudaTrenes").textContent = visibles.length + " trenes"
-    + (soloLentos ? " (todos lentos, vía Ávila)" : " rápidos")
-    + " ese día. Si no marcas ninguno, te aviso de cualquiera.";
 }
 
 fetch("horarios.json").then(r => r.json()).then(h => { horarios = h; pintaTrenes(); })
@@ -231,6 +236,8 @@ fetch("estaciones.json")
       const ida = $("origen").value;
       $("origen").value = $("destino").value;
       $("destino").value = ida;
+      // Media vuelta cada vez que se pulsa: se ve que ha hecho algo.
+      $("girar").classList.toggle("vuelta");
       avisa("");
       pintaTrenes();
     });
@@ -256,7 +263,7 @@ function recoge() {
     destino: destino.options[destino.selectedIndex].text,
     fecha: $("fecha").value,
     horas: horas.length ? horas : null,
-    solo_directos: $("directos").checked
+    solo_directos: true
   };
 }
 
