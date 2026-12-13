@@ -169,24 +169,30 @@ function pintaTrenes() {
     return fila;
   };
 
+  // En una ruta sin rapidos (Principe Pio es toda lenta) no tiene sentido
+  // esconderlos: se ensenan directamente.
+  const soloLentos = rapidos.length === 0;
+  const visibles = soloLentos ? lentos : rapidos;
+  const escondidos = soloLentos ? [] : lentos;
+
   lista.innerHTML = "";
-  for (const t of rapidos) lista.appendChild(casilla(t));
+  for (const t of visibles) lista.appendChild(casilla(t));
 
   const otros = document.createElement("div");
   otros.id = "otrosTrenes";
   otros.style.display = "none";
-  for (const t of lentos) otros.appendChild(casilla(t));
+  for (const t of escondidos) otros.appendChild(casilla(t));
   lista.appendChild(otros);
 
   const boton = $("masTrenes");
-  if (lentos.length) {
+  if (escondidos.length) {
     boton.style.display = "block";
-    boton.textContent = "Ver los " + lentos.length + " lentos";
+    boton.textContent = "Ver los " + escondidos.length + " lentos";
     boton.onclick = () => {
       const abierto = otros.style.display !== "none";
       otros.style.display = abierto ? "none" : "block";
       boton.textContent = abierto
-        ? "Ver los " + lentos.length + " lentos"
+        ? "Ver los " + escondidos.length + " lentos"
         : "Ocultar los lentos";
     };
   } else {
@@ -194,8 +200,9 @@ function pintaTrenes() {
   }
 
   caja.style.display = "block";
-  $("ayudaTrenes").textContent = rapidos.length + " trenes rapidos ese dia. "
-    + "Si no marcas ninguno, te aviso de cualquiera.";
+  $("ayudaTrenes").textContent = visibles.length + " trenes"
+    + (soloLentos ? " (todos lentos, via Avila)" : " rapidos")
+    + " ese dia. Si no marcas ninguno, te aviso de cualquiera.";
 }
 
 fetch("horarios.json").then(r => r.json()).then(h => { horarios = h; pintaTrenes(); })

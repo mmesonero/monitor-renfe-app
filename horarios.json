@@ -164,6 +164,112 @@
       ],
       "origen_codigo": "MADRI",
       "destino_codigo": "30100"
+    },
+    {
+      "origen": "SALAMANCA",
+      "origen_codigo": "30100",
+      "destino": "MADRID-PRINCIPE PIO",
+      "destino_codigo": "10000",
+      "trenes": [
+        {
+          "salida": "05:47",
+          "tipo": "lento",
+          "dias": "LMXJVS"
+        },
+        {
+          "salida": "07:35",
+          "tipo": "lento",
+          "dias": "todos"
+        },
+        {
+          "salida": "09:41",
+          "tipo": "lento",
+          "dias": "SD"
+        },
+        {
+          "salida": "09:44",
+          "tipo": "lento",
+          "dias": "LMXJV"
+        },
+        {
+          "salida": "12:28",
+          "tipo": "lento",
+          "dias": "todos"
+        },
+        {
+          "salida": "16:42",
+          "tipo": "lento",
+          "dias": "todos"
+        },
+        {
+          "salida": "18:00",
+          "tipo": "lento",
+          "dias": "LMXJV"
+        },
+        {
+          "salida": "20:01",
+          "tipo": "lento",
+          "dias": "todos"
+        }
+      ]
+    },
+    {
+      "origen": "MADRID-PRINCIPE PIO",
+      "origen_codigo": "10000",
+      "destino": "SALAMANCA",
+      "destino_codigo": "30100",
+      "trenes": [
+        {
+          "salida": "07:40",
+          "tipo": "lento",
+          "dias": "LMXJV"
+        },
+        {
+          "salida": "08:26",
+          "tipo": "lento",
+          "dias": "SD"
+        },
+        {
+          "salida": "11:06",
+          "tipo": "lento",
+          "dias": "SD"
+        },
+        {
+          "salida": "11:10",
+          "tipo": "lento",
+          "dias": "LMXJV"
+        },
+        {
+          "salida": "13:40",
+          "tipo": "lento",
+          "dias": "LMXJV"
+        },
+        {
+          "salida": "15:25",
+          "tipo": "lento",
+          "dias": "todos"
+        },
+        {
+          "salida": "17:53",
+          "tipo": "lento",
+          "dias": "todos"
+        },
+        {
+          "salida": "19:37",
+          "tipo": "lento",
+          "dias": "todos"
+        },
+        {
+          "salida": "21:06",
+          "tipo": "lento",
+          "dias": "D"
+        },
+        {
+          "salida": "21:10",
+          "tipo": "lento",
+          "dias": "LMXJV"
+        }
+      ]
     }
   ]
 }
